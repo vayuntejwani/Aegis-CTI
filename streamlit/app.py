@@ -298,7 +298,20 @@ with tab3:
                             category_orders={"severity": ["Low", "Medium", "High", "Critical"]},
                             color_discrete_map={"Low":"#3b82f6", "Medium":"#eab308", "High":"#f97316", "Critical":"#ef4444"})
         fig4.update_traces(marker_line_width=0)
-        st.plotly_chart(apply_custom_theme(fig4), use_container_width=True)
+        fig4 = apply_custom_theme(fig4)
+        fig4.update_layout(
+            margin=dict(l=55, r=130, t=55, b=75),
+            legend=dict(
+                orientation="v",
+                yanchor="top",
+                y=1,
+                xanchor="left",
+                x=1.02,
+                font=dict(size=12, color="#94a3b8"),
+                bgcolor="rgba(0,0,0,0)"
+            )
+        )
+        st.plotly_chart(fig4, use_container_width=True)
     else:
         st.info("No data for the selected filters.")
 
