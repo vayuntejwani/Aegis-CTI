@@ -45,12 +45,20 @@ def apply_custom_theme(fig):
         template="plotly_dark",
         plot_bgcolor="rgba(0,0,0,0)",
         paper_bgcolor="rgba(0,0,0,0)",
-        xaxis=dict(showgrid=False, title_font=dict(size=13), tickfont=dict(size=12, color="#94a3b8")),
-        yaxis=dict(gridcolor="rgba(255,255,255,0.05)", title_font=dict(size=13), tickfont=dict(size=12, color="#94a3b8")),
+        xaxis=dict(showgrid=False, automargin=True, title_font=dict(size=13), tickfont=dict(size=12, color="#94a3b8")),
+        yaxis=dict(gridcolor="rgba(255,255,255,0.05)", automargin=True, title_font=dict(size=13), tickfont=dict(size=12, color="#94a3b8")),
         font=dict(family="Inter, sans-serif", color="#e2e8f0"),
-        title=dict(font=dict(size=18, family="Outfit, sans-serif", color="#f8fafc")),
-        legend=dict(font=dict(size=12, color="#94a3b8"), bgcolor="rgba(0,0,0,0)"),
-        margin=dict(l=20, r=20, t=50, b=20)
+        title=dict(font=dict(size=18, family="Outfit, sans-serif", color="#f8fafc"), x=0.02, xanchor="left"),
+        legend=dict(
+            font=dict(size=12, color="#94a3b8"),
+            bgcolor="rgba(0,0,0,0)",
+            orientation="h",
+            yanchor="top",
+            y=-0.22,
+            xanchor="center",
+            x=0.5
+        ),
+        margin=dict(l=55, r=30, t=55, b=75)
     )
     return fig
 
@@ -186,12 +194,12 @@ with tab1:
         c1, c2 = st.columns(2)
 
         with c1:
-            fig1 = px.histogram(df, y="category", title="Threat Categories", text_auto=".0")
+            fig1 = px.histogram(df, y="category", title="Threat Categories")
             fig1.update_layout(yaxis={'categoryorder':'total ascending'})
             st.plotly_chart(apply_custom_theme(fig1), use_container_width=True)
 
         with c2:
-            fig2 = px.histogram(df, x="severity", title="Severity Levels", text_auto=".0",
+            fig2 = px.histogram(df, x="severity", title="Severity Levels",
                                 category_orders={"severity": ["Low", "Medium", "High", "Critical"]},
                                 color="severity",
                                 color_discrete_map={"Low":"#3b82f6", "Medium":"#eab308", "High":"#f97316", "Critical":"#ef4444"})
@@ -255,6 +263,17 @@ with tab3:
         fig3.update_traces(marker_line_width=0)
         fig3 = apply_custom_theme(fig3)
         fig3.update_layout(
+            height=500,
+            margin=dict(l=55, r=190, t=90, b=60),
+            legend=dict(
+                orientation="v",
+                yanchor="top",
+                y=1,
+                xanchor="left",
+                x=1.02,
+                font=dict(size=12, color="#94a3b8"),
+                bgcolor="rgba(0,0,0,0)"
+            ),
             xaxis=dict(
                 rangeselector=dict(
                     buttons=list([
@@ -263,6 +282,7 @@ with tab3:
                         dict(count=1, label="1y", step="year", stepmode="backward"),
                         dict(step="all")
                     ]),
+                    y=1.04,
                     bgcolor="#1e293b",
                     activecolor="#3b82f6",
                     font=dict(color="#f8fafc")
