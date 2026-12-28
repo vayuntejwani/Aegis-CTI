@@ -4,6 +4,10 @@ from datetime import datetime
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 
+from secrets_config import load_env, get_secret
+
+load_env()
+
 # Add streamlit directory to path to import db_manager and pipelines
 sys.path.append(os.path.join(os.path.dirname(__file__), 'streamlit'))
 
@@ -11,6 +15,7 @@ import db_manager
 from pipeline import analyze_report, score_priority, priority_tier
 
 app = Flask(__name__)
+app.secret_key = get_secret("FLASK_SECRET_KEY") or os.urandom(32)
 # Enable CORS so the local index.html can call the APIs
 CORS(app)
 

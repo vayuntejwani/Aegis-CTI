@@ -1,10 +1,17 @@
+import hashlib
 import os
+import sys
 import sqlite3
 import json
 from datetime import datetime
 
 # Resolve DB path in the root folder (one level above this script)
 DB_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if DB_DIR not in sys.path:
+    sys.path.append(DB_DIR)
+
+from secrets_config import get_secret
+
 DB_PATH = os.path.join(DB_DIR, "cti_database.db")
 
 def get_db_connection():
@@ -82,17 +89,18 @@ def init_db():
     """)
     conn.commit()
 
-    # Pre-populate default commander user if empty
+    # Pre-populate default commander user if empty (only when configured in .env/env)
     cursor.execute("SELECT COUNT(*) as count FROM users")
     if cursor.fetchone()["count"] == 0:
-        import hashlib
-        def_pass = hashlib.sha256("CTI_SALT_2026_Password123".encode('utf-8')).hexdigest()
-        now_str = datetime.now().isoformat()
-        cursor.execute("""
-        INSERT INTO users (user_id, username, email, password_hash, full_name, role, command_unit, created_at)
-        VALUES ('USR-0001', 'commander', 'commander@defence.gov.in', ?, 'Cmdr. Vikram Singh', 'Commander', 'Defence Cyber Agency (DCyA)', ?)
-        """, (def_pass, now_str))
-        conn.commit()
+        default_admin_pw = get_secret("DEFAULT_ADMIN_PASSWORD")
+        if default_admin_pw:
+            def_pass = hash_password(default_admin_pw)
+            now_str = datetime.now().isoformat()
+            cursor.execute("""
+            INSERT INTO users (user_id, username, email, password_hash, full_name, role, command_unit, created_at)
+            VALUES ('USR-0001', 'commander', 'commander@defence.gov.in', ?, 'Cmdr. Vikram Singh', 'Commander', 'Defence Cyber Agency (DCyA)', ?)
+            """, (def_pass, now_str))
+            conn.commit()
     
     # Check if empty, and pre-populate if needed
     cursor.execute("SELECT COUNT(*) as count FROM reports")
@@ -272,10 +280,9 @@ def acknowledge_alert(alert_id):
 
 # ── User Authentication CRUD ──────────────────────────────────────────────────
 
-import hashlib
-
 def hash_password(password: str) -> str:
-    return hashlib.sha256(f"CTI_SALT_2026_{password}".encode('utf-8')).hexdigest()
+    salt = get_secret("PASSWORD_SALT", "")
+    return hashlib.sha256(f"{salt}{password}".encode('utf-8')).hexdigest()
 
 
 def get_user_by_username_or_email(identifier: str):

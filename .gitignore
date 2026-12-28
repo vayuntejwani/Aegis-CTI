@@ -5,3 +5,14 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# Environment variables & secrets (never commit to GitHub)
+.env
+.env.*
+!.env.example
+streamlit/.streamlit/secrets.toml
+.streamlit/secrets.toml
+*.key
+*.pem
+*.p12
+secrets/
